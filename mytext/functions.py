@@ -33,7 +33,7 @@ def _clean_output(text: str) -> str:
     
     :param text: output text
     """
-    return text.replace("<user_input>", "").replace("</user_input>", "").strip()
+    return text.replace("<user_text>", "").replace("</user_text>", "").strip()
 
 
 def _validate_provider_auth(provider: Provider, auth: Dict[str, str]) -> None:
