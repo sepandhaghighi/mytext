@@ -454,7 +454,7 @@ def test_run_mytext_custom_model(mock_post):
 def test_run_mytext_removes_unexpected_user_input_tags(mock_call):
     mock_call.return_value = {
         "status": True,
-        "message": "<user_input>Hello world</user_input>",
+        "message": "<user_text>Hello world</user_text>",
         "model": "test-model"
     }
 
