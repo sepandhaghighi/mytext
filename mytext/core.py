@@ -83,7 +83,16 @@ def run_mytext(
         tone: Tone = Tone.PRESERVE,
         provider: Provider = Provider.AI_STUDIO,
         model: Optional[str] = None) -> Dict[str, Union[bool, str]]:
-    """Run mytext."""
+    """
+    Run mytext.
+
+    :param text: user text
+    :param auth: authentication parameters
+    :param mode: mode
+    :param tone: tone
+    :param provider: API provider
+    :param model: LLM model
+    """
     try:
         mytext = MyText(
             text=text,
