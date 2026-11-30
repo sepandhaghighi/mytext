@@ -7,12 +7,14 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ## [Unreleased]
 ### Added
 - `_clean_output` function
+- `MyText` class
 ### Changed
 - Prompt template modified
 - Instructions modified
 - `README.md` updated
 - OpenRouter default model changed to `openrouter/free`
 - `COMMON_RULES` renamed to `GENERAL_RULES`
+- `run_mytext` function moved from `functions.py` to `core.py`
 - Empty text bug fixed
 - Test system modified
 ## [1.0] - 2026-10-23
