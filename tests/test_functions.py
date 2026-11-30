@@ -215,7 +215,7 @@ def test_run_mytext_cloudflare_success2(mock_post):
     assert result["message"] == "OK"
 
 
-@patch("mytext.functions._call_provider")
+@patch("mytext.core._call_provider")
 def test_run_mytext_api_failure(mock_call):
     mock_call.return_value = {
         "status": False,
@@ -450,7 +450,7 @@ def test_run_mytext_custom_model(mock_post):
     assert kwargs["json"]["model"] == "custom-model"
 
 
-@patch("mytext.functions._call_provider")
+@patch("mytext.core._call_provider")
 def test_run_mytext_removes_unexpected_user_input_tags(mock_call):
     mock_call.return_value = {
         "status": True,
