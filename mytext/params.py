@@ -211,6 +211,7 @@ GENERAL_RULES = (
     "Preserve the original meaning and factual information unless the requested transformation requires otherwise."
     "Do not introduce unsupported information or change the author's intended message."
     "Return only the transformed text, without explanations, comments, or additional formatting."
+    "Never include <user_text> or </user_text> tags in the output."
 )
 
 
