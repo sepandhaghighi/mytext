@@ -7,7 +7,7 @@ import argparse
 from typing import Dict
 from art import text2art
 from typio import type_print, TypeMode
-from .functions import run_mytext
+from .core import run_mytext
 from .params import MY_TEXT_VERSION, MY_TEXT_OVERVIEW, MY_TEXT_REPO
 from .params import Mode, Tone, Provider
 from .params import OUTPUT_TEMPLATE
