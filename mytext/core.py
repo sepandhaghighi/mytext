@@ -44,7 +44,7 @@ class MyText:
             model=model
         )
 
-        self.text = text
+        self._text = text
         self.auth = auth
         self.mode = mode
         self.tone = tone
@@ -61,7 +61,7 @@ class MyText:
                 "instruction": instruction_str
             }
         )
-        prompt = Prompt(message=self.text, template=template)
+        prompt = Prompt(message=self._text, template=template)
 
         result = _call_provider(
             provider=self.provider,
