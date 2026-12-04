@@ -45,7 +45,7 @@ class MyText:
         )
 
         self._text = text
-        self.auth = auth
+        self._auth = auth
         self.mode = mode
         self.tone = tone
         self.provider = provider
@@ -66,7 +66,7 @@ class MyText:
         result = _call_provider(
             provider=self.provider,
             prompt=prompt,
-            auth=self.auth,
+            auth=self._auth,
             model=self.model
         )
 
