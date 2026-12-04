@@ -47,13 +47,13 @@ class MyText:
         self._text = text
         self._auth = auth
         self._mode = mode
-        self.tone = tone
+        self._tone = tone
         self.provider = provider
         self.model = model or DEFAULT_MODELS[provider]
 
     def run(self) -> Dict[str, Union[bool, str]]:
         """Run mytext."""
-        instruction_str = _build_instruction(self._mode, self.tone)
+        instruction_str = _build_instruction(self._mode, self._tone)
         template = PromptTemplate(
             content=PROMPT_TEMPLATE,
             custom_map={
