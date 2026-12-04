@@ -48,7 +48,7 @@ class MyText:
         self._auth = auth
         self._mode = mode
         self._tone = tone
-        self.provider = provider
+        self._provider = provider
         self.model = model or DEFAULT_MODELS[provider]
 
     def run(self) -> Dict[str, Union[bool, str]]:
@@ -64,7 +64,7 @@ class MyText:
         prompt = Prompt(message=self._text, template=template)
 
         result = _call_provider(
-            provider=self.provider,
+            provider=self._provider,
             prompt=prompt,
             auth=self._auth,
             model=self.model
