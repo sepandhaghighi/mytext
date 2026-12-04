@@ -49,7 +49,7 @@ class MyText:
         self._mode = mode
         self._tone = tone
         self._provider = provider
-        self.model = model or DEFAULT_MODELS[provider]
+        self._model = model or DEFAULT_MODELS[provider]
 
     def run(self) -> Dict[str, Union[bool, str]]:
         """Run mytext."""
@@ -67,7 +67,7 @@ class MyText:
             provider=self._provider,
             prompt=prompt,
             auth=self._auth,
-            model=self.model
+            model=self._model
         )
 
         if result.get("status"):
