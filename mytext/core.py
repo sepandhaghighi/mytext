@@ -16,46 +16,51 @@ from .params import DEFAULT_MODELS
 from .params import GENERAL_RULES, PROMPT_TEMPLATE
 
 
+
 class MyText:
     """MyText core class."""
 
     def __init__(
             self,
-            text: str,
             auth: dict,
-            mode: Mode = Mode.POLISH,
-            tone: Tone = Tone.PRESERVE,
             provider: Provider = Provider.AI_STUDIO,
             model: Optional[str] = None):
         """
         Initialize MyText.
 
-        :param text: user text
         :param auth: authentication parameters
-        :param mode: mode
-        :param tone: tone
         :param provider: API provider
         :param model: LLM model
         """
-        _validate_run_mytext_inputs(
-            text=text,
+        _validate_mytext_input(
             auth=auth,
-            mode=mode,
-            tone=tone,
             provider=provider,
             model=model
         )
 
-        self._text = text
         self._auth = auth
-        self._mode = mode
-        self._tone = tone
         self._provider = provider
         self._model = model or DEFAULT_MODELS[provider]
 
-    def run(self) -> Dict[str, Union[bool, str]]:
-        """Run mytext."""
-        instruction_str = _build_instruction(self._mode, self._tone)
+    def run(
+            self,
+            text: str,
+            mode: Mode = Mode.POLISH,
+            tone: Tone = Tone.PRESERVE) -> Dict[str, Union[bool, str]]:
+        """
+        Run mytext.
+
+        :param text: user text
+        :param mode: mode
+        :param tone: tone
+        """
+        _validate_run_input(
+            text=text,
+            mode=mode,
+            tone=tone
+        )
+
+        instruction_str = _build_instruction(mode, tone)
         template = PromptTemplate(
             content=PROMPT_TEMPLATE,
             custom_map={
@@ -63,7 +68,7 @@ class MyText:
                 "instruction": instruction_str
             }
         )
-        prompt = Prompt(message=self._text, template=template)
+        prompt = Prompt(message=text, template=template)
 
         result = _call_provider(
             provider=self._provider,
