@@ -6,13 +6,13 @@ from mytext import Mode, Tone, Provider
 TEST_CASE_NAME = "Errors tests"
 
 def test_run_mytext_empty_text():
-    result = run_mytext(text="     ", auth={}, mode=Mode.PARAPHRASE, tone=Tone.NEUTRAL)
+    result = run_mytext(text="     ", auth={"api_key": "123"}, mode=Mode.PARAPHRASE, tone=Tone.NEUTRAL)
     assert not result["status"]
     assert result["message"] == "`text` must be a non-empty string."
 
 
 def test_run_mytext_invalid_text_type():
-    result = run_mytext(text=123, auth={}, mode=Mode.PARAPHRASE, tone=Tone.NEUTRAL)
+    result = run_mytext(text=123, auth={"api_key": "123"}, mode=Mode.PARAPHRASE, tone=Tone.NEUTRAL)
     assert not result["status"]
     assert result["message"] == "`text` must be a non-empty string."
 
@@ -24,13 +24,13 @@ def test_run_mytext_invalid_auth_type():
 
 
 def test_run_mytext_invalid_mode_type():
-    result = run_mytext(text="a", auth={}, mode="wrong", tone=Tone.NEUTRAL)
+    result = run_mytext(text="a", auth={"api_key": "123"}, mode="wrong", tone=Tone.NEUTRAL)
     assert not result["status"]
     assert result["message"] == "`mode` must be an instance of Mode enum."
 
 
 def test_run_mytext_invalid_tone_type():
-    result = run_mytext(text="a", auth={}, mode=Mode.PARAPHRASE, tone="wrong")
+    result = run_mytext(text="a", auth={"api_key": "123"}, mode=Mode.PARAPHRASE, tone="wrong")
     assert not result["status"]
     assert result["message"] == "`tone` must be an instance of Tone enum."
 
