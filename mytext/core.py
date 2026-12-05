@@ -44,16 +44,16 @@ class MyText:
             model=model
         )
 
-        self.text = text
-        self.auth = auth
-        self.mode = mode
-        self.tone = tone
-        self.provider = provider
-        self.model = model or DEFAULT_MODELS[provider]
+        self._text = text
+        self._auth = auth
+        self._mode = mode
+        self._tone = tone
+        self._provider = provider
+        self._model = model or DEFAULT_MODELS[provider]
 
     def run(self) -> Dict[str, Union[bool, str]]:
         """Run mytext."""
-        instruction_str = _build_instruction(self.mode, self.tone)
+        instruction_str = _build_instruction(self._mode, self._tone)
         template = PromptTemplate(
             content=PROMPT_TEMPLATE,
             custom_map={
@@ -61,13 +61,13 @@ class MyText:
                 "instruction": instruction_str
             }
         )
-        prompt = Prompt(message=self.text, template=template)
+        prompt = Prompt(message=self._text, template=template)
 
         result = _call_provider(
-            provider=self.provider,
+            provider=self._provider,
             prompt=prompt,
-            auth=self.auth,
-            model=self.model
+            auth=self._auth,
+            model=self._model
         )
 
         if result.get("status"):

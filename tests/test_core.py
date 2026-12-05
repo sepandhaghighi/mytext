@@ -14,11 +14,11 @@ def test_mytext_initialization():
         provider=Provider.AI_STUDIO
     )
 
-    assert mytext.text == "hello"
-    assert mytext.auth == {"api_key": "KEY"}
-    assert mytext.mode == Mode.PARAPHRASE
-    assert mytext.tone == Tone.NEUTRAL
-    assert mytext.provider == Provider.AI_STUDIO
+    assert mytext._text == "hello"
+    assert mytext._auth == {"api_key": "KEY"}
+    assert mytext._mode == Mode.PARAPHRASE
+    assert mytext._tone == Tone.NEUTRAL
+    assert mytext._provider == Provider.AI_STUDIO
 
 
 def test_mytext_invalid_text():
