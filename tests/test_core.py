@@ -1,3 +1,4 @@
+
 # -*- coding: utf-8 -*-
 
 import pytest
@@ -7,25 +8,44 @@ from mytext.errors import MyTextValidationError
 
 def test_mytext_initialization():
     mytext = MyText(
-        text="hello",
         auth={"api_key": "KEY"},
-        mode=Mode.PARAPHRASE,
-        tone=Tone.NEUTRAL,
         provider=Provider.AI_STUDIO
     )
 
-    assert mytext._text == "hello"
     assert mytext._auth == {"api_key": "KEY"}
-    assert mytext._mode == Mode.PARAPHRASE
-    assert mytext._tone == Tone.NEUTRAL
     assert mytext._provider == Provider.AI_STUDIO
 
 
+def test_mytext_run():
+    mytext = MyText(
+        auth={"api_key": "KEY"},
+        provider=Provider.AI_STUDIO
+    )
+
+    assert mytext._model is not None
+
+
 def test_mytext_invalid_text():
+    mytext = MyText(auth={"api_key": "KEY"})
+
     with pytest.raises(MyTextValidationError):
-        MyText(text=" ", auth={"api_key": "KEY"})
+        mytext.run(text=" ")
+
+
+def test_mytext_invalid_mode():
+    mytext = MyText(auth={"api_key": "KEY"})
+
+    with pytest.raises(MyTextValidationError):
+        mytext.run(text="hello", mode="wrong")
+
+
+def test_mytext_invalid_tone():
+    mytext = MyText(auth={"api_key": "KEY"})
+
+    with pytest.raises(MyTextValidationError):
+        mytext.run(text="hello", tone="wrong")
 
 
 def test_mytext_missing_auth():
     with pytest.raises(MyTextValidationError):
-        MyText(text="hello", auth={})
+        MyText(auth={})
