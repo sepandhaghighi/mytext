@@ -102,14 +102,15 @@ def run_mytext(
     """
     try:
         mytext = MyText(
-            text=text,
             auth=auth,
-            mode=mode,
-            tone=tone,
             provider=provider,
             model=model
         )
-        return mytext.run()
+        return mytext.run(
+            text=text,
+            mode=mode,
+            tone=tone
+        )
     except Exception as e:
         return {
             "status": False,
