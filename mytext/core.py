@@ -7,8 +7,8 @@ from .providers import _call_provider
 from .functions import (
     _build_instruction,
     _clean_output,
-    _validate_mytext_input,
-    _validate_run_input
+    _validate_mytext_inputs,
+    _validate_run_inputs
 )
 from .params import Mode, Tone, Provider
 from .params import DEFAULT_MODELS
@@ -30,7 +30,7 @@ class MyText:
         :param provider: API provider
         :param model: LLM model
         """
-        _validate_mytext_input(
+        _validate_mytext_inputs(
             auth=auth,
             provider=provider,
             model=model
@@ -52,7 +52,7 @@ class MyText:
         :param mode: mode
         :param tone: tone
         """
-        _validate_run_input(
+        _validate_run_inputs(
             text=text,
             mode=mode,
             tone=tone

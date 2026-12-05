@@ -52,7 +52,7 @@ def _validate_provider_auth(provider: Provider, auth: Dict[str, str]) -> None:
                 keys=", ".join(required_backtick)))
 
 
-def _validate_mytext_input(
+def _validate_mytext_inputs(
         auth: Any,
         provider: Any,
         model: Any) -> None:
@@ -75,7 +75,7 @@ def _validate_mytext_input(
     _validate_provider_auth(provider=provider, auth=auth)
 
 
-def _validate_run_input(
+def _validate_run_inputs(
         text: Any,
         mode: Any,
         tone: Any) -> None:
