@@ -52,34 +52,19 @@ def _validate_provider_auth(provider: Provider, auth: Dict[str, str]) -> None:
                 keys=", ".join(required_backtick)))
 
 
-def _validate_run_mytext_inputs(
-        text: Any,
+def _validate_mytext_input(
         auth: Any,
-        mode: Any,
-        tone: Any,
         provider: Any,
         model: Any) -> None:
     """
-    Validate run_mytext function inputs.
+    Validate MyText initialization inputs.
 
-    :param text: user text
     :param auth: authentication parameters
-    :param mode: mode
-    :param tone: tone
     :param provider: API provider
     :param model: LLM model
     """
-    if not isinstance(text, str) or not text.strip():
-        raise MyTextValidationError(INVALID_TEXT_ERROR)
-
     if not isinstance(auth, dict):
         raise MyTextValidationError(INVALID_AUTH_ERROR)
-
-    if not isinstance(mode, Mode):
-        raise MyTextValidationError(INVALID_MODE_ERROR)
-
-    if not isinstance(tone, Tone):
-        raise MyTextValidationError(INVALID_TONE_ERROR)
 
     if not isinstance(provider, Provider):
         raise MyTextValidationError(INVALID_PROVIDER_ERROR)
@@ -88,3 +73,24 @@ def _validate_run_mytext_inputs(
         raise MyTextValidationError(INVALID_MODEL_ERROR)
 
     _validate_provider_auth(provider=provider, auth=auth)
+
+
+def _validate_run_input(
+        text: Any,
+        mode: Any,
+        tone: Any) -> None:
+    """
+    Validate MyText run inputs.
+
+    :param text: user text
+    :param mode: mode
+    :param tone: tone
+    """
+    if not isinstance(text, str) or not text.strip():
+        raise MyTextValidationError(INVALID_TEXT_ERROR)
+
+    if not isinstance(mode, Mode):
+        raise MyTextValidationError(INVALID_MODE_ERROR)
+
+    if not isinstance(tone, Tone):
+        raise MyTextValidationError(INVALID_TONE_ERROR)

@@ -7,8 +7,10 @@ from .providers import _call_provider
 from .functions import (
     _build_instruction,
     _clean_output,
-    _validate_run_mytext_inputs
+    _validate_mytext_input,
+    _validate_run_input
 )
+
 from .params import Mode, Tone, Provider
 from .params import DEFAULT_MODELS
 from .params import GENERAL_RULES, PROMPT_TEMPLATE
