@@ -10,11 +10,9 @@ from .functions import (
     _validate_mytext_input,
     _validate_run_input
 )
-
 from .params import Mode, Tone, Provider
 from .params import DEFAULT_MODELS
 from .params import GENERAL_RULES, PROMPT_TEMPLATE
-
 
 
 class MyText:

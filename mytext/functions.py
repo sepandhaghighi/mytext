@@ -57,7 +57,7 @@ def _validate_mytext_input(
         provider: Any,
         model: Any) -> None:
     """
-    Validate MyText initialization inputs.
+    Validate initialization inputs.
 
     :param auth: authentication parameters
     :param provider: API provider
@@ -80,7 +80,7 @@ def _validate_run_input(
         mode: Any,
         tone: Any) -> None:
     """
-    Validate MyText run inputs.
+    Validate run inputs.
 
     :param text: user text
     :param mode: mode
