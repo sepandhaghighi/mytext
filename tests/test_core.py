@@ -24,6 +24,40 @@ def test_mytext_default_model():
     assert mytext._model is not None
 
 
+def test_mytext_read_only_properties():
+    mytext = MyText(
+        auth={"api_key": "KEY"},
+        provider=Provider.GROQ,
+        model="custom-model"
+    )
+
+    assert mytext.auth == {"api_key": "KEY"}
+    assert mytext.provider == Provider.GROQ
+    assert mytext.model == "custom-model"
+
+
+def test_mytext_properties_are_read_only():
+    mytext = MyText(auth={"api_key": "KEY"})
+
+    with pytest.raises(AttributeError):
+        mytext.auth = {"api_key": "NEW_KEY"}
+
+    with pytest.raises(AttributeError):
+        mytext.provider = Provider.GROQ
+
+    with pytest.raises(AttributeError):
+        mytext.model = "new-model"
+
+
+def test_mytext_auth_property_returns_copy():
+    mytext = MyText(auth={"api_key": "KEY"})
+
+    auth = mytext.auth
+    auth["api_key"] = "NEW_KEY"
+
+    assert mytext.auth == {"api_key": "KEY"}
+
+
 def test_mytext_invalid_text():
     mytext = MyText(auth={"api_key": "KEY"})
 
