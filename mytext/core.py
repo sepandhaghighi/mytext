@@ -39,6 +39,21 @@ class MyText:
         self._auth = auth
         self._provider = provider
         self._model = model or DEFAULT_MODELS[provider]
+    
+    @property
+    def auth(self) -> dict:
+        """Get authentication parameters."""
+        return self._auth.copy()
+
+    @property
+    def provider(self) -> Provider:
+        """Get API provider."""
+        return self._provider
+
+    @property
+    def model(self) -> str:
+        """Get LLM model."""
+        return self._model
 
     def run(
             self,
