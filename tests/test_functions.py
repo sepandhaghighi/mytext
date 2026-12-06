@@ -3,7 +3,7 @@
 from unittest.mock import patch, MagicMock
 import pytest
 from mytext import Mode, Tone, Provider
-from mytext import run_mytext
+from mytext import run_mytext, MyTextProviderError
 from mytext.cli import main
 from mytext.providers import PROVIDER_MAP
 
@@ -215,16 +215,13 @@ def test_run_mytext_cloudflare_success2(mock_post):
     assert result["message"] == "OK"
 
 
-@patch("mytext.core._call_provider")
+@patch("mytext.core.MyText._call_provider")
 def test_run_mytext_api_failure(mock_call):
-    mock_call.return_value = {
-        "status": False,
-        "message": "error",
-        "model": "unknown"
-    }
+    mock_call.side_effect = MyTextProviderError("error")
 
     auth = {"api_key": "KEY"}
     result = run_mytext(text="hi", auth=auth, provider=Provider.AI_STUDIO)
+
     assert not result["status"]
     assert "error" in result["message"]
 
@@ -450,13 +447,9 @@ def test_run_mytext_custom_model(mock_post):
     assert kwargs["json"]["model"] == "custom-model"
 
 
-@patch("mytext.core._call_provider")
+@patch("mytext.core.MyText._call_provider")
 def test_run_mytext_removes_unexpected_user_input_tags(mock_call):
-    mock_call.return_value = {
-        "status": True,
-        "message": "<user_text>Hello world</user_text>",
-        "model": "test-model"
-    }
+    mock_call.return_value = "<user_text>Hello world</user_text>"
 
     result = run_mytext(
         text="hello",

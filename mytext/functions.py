@@ -5,7 +5,6 @@
 from typing import Union, Dict, Any, Optional
 from memor import Prompt, PromptTemplate
 from .errors import MyTextValidationError
-from .providers import _call_provider
 from .params import Mode, Tone, Provider
 from .params import DEFAULT_MODELS
 from .params import INSTRUCTIONS, TONE_HINTS, GENERAL_RULES, PROMPT_TEMPLATE

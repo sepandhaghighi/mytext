@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
 
 import pytest
+from unittest.mock import patch
 from mytext import MyText, Mode, Tone, Provider
-from mytext.errors import MyTextValidationError
+from mytext import MyTextValidationError, MyTextProviderError
 
 
 def test_mytext_initialization():
@@ -82,3 +83,25 @@ def test_mytext_invalid_tone():
 def test_mytext_missing_auth():
     with pytest.raises(MyTextValidationError, match="`AI-STUDIO` provider requires keys: `api_key`"):
         MyText(auth={})
+
+
+@patch("mytext.core.MyText._call_provider")
+def test_mytext_run_success(mock_call):
+    mock_call.return_value = "<user_text>Hello world</user_text>"
+
+    mytext = MyText(auth={"api_key": "KEY"})
+
+    result = mytext.run(text="hello")
+
+    assert result == "Hello world"
+    assert isinstance(result, str)
+
+
+@patch("mytext.core.MyText._call_provider")
+def test_mytext_provider_failure(mock_call):
+    mock_call.side_effect = MyTextProviderError("Provider error")
+
+    mytext = MyText(auth={"api_key": "KEY"})
+
+    with pytest.raises(MyTextProviderError, match="Provider error"):
+        mytext.run(text="hello")

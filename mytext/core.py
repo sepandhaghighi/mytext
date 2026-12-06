@@ -2,8 +2,10 @@
 """mytext core."""
 
 from typing import Union, Dict, Optional
+import time
 from memor import Prompt, PromptTemplate
-from .providers import _call_provider
+from .providers import PROVIDER_MAP
+from .errors import MyTextProviderError
 from .functions import (
     _build_instruction,
     _clean_output,
@@ -40,6 +42,45 @@ class MyText:
         self._provider = provider
         self._model = model or DEFAULT_MODELS[provider]
     
+    def _call_provider(
+            self,
+            prompt: Prompt,
+            timeout: float = 25,
+            max_retries: int = 3,
+            retry_delay: float = 0.5,
+            backoff_factor: float = 1.2) -> str:
+        """
+        Call the provider and return the response text.
+
+        :param prompt: user prompt
+        :param timeout: API timeout
+        :param max_retries: max retries
+        :param retry_delay: retry delay
+        :param backoff_factor: backoff factor
+        """
+        retry_index = 0
+        error_message = ""
+        next_delay = retry_delay
+
+        while retry_index < max_retries + 1:
+            try:
+                result = PROVIDER_MAP[self._provider](
+                    prompt=prompt,
+                    auth=self._auth,
+                    model=self._model,
+                    timeout=timeout
+                )
+                return result["message"]
+            except Exception as e:
+                error_message = str(e)
+                retry_index += 1
+
+                if retry_index < max_retries + 1:
+                    time.sleep(next_delay)
+                    next_delay *= backoff_factor
+
+        raise MyTextProviderError(error_message)
+    
     @property
     def auth(self) -> dict:
         """Get authentication parameters."""
@@ -59,7 +100,7 @@ class MyText:
             self,
             text: str,
             mode: Mode = Mode.POLISH,
-            tone: Tone = Tone.PRESERVE) -> Dict[str, Union[bool, str]]:
+            tone: Tone = Tone.PRESERVE) -> str:
         """
         Run mytext.
 
@@ -83,17 +124,9 @@ class MyText:
         )
         prompt = Prompt(message=text, template=template)
 
-        result = _call_provider(
-            provider=self._provider,
-            prompt=prompt,
-            auth=self._auth,
-            model=self._model
-        )
+        result = self._call_provider(prompt=prompt)
 
-        if result.get("status"):
-            result["message"] = _clean_output(result["message"])
-
-        return result
+        return _clean_output(result)
 
 
 def run_mytext(
@@ -119,11 +152,16 @@ def run_mytext(
             provider=provider,
             model=model
         )
-        return mytext.run(
+        result = mytext.run(
             text=text,
             mode=mode,
             tone=tone
         )
+        return {
+            "status": True,
+            "message": result,
+            "model": mytext.model
+        }
     except Exception as e:
         return {
             "status": False,
