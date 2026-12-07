@@ -69,6 +69,7 @@ class MyText:
         self._response_time = 0.0
         self._successful = False
         next_delay = retry_delay
+        last_error = None
 
         for attempt in range(max_retries + 1):
             self._attempts += 1
@@ -83,7 +84,7 @@ class MyText:
                 return result["message"]
             except Exception as e:
                 self._errors.append(str(e))
-
+                last_error = e
                 if attempt < max_retries:
                     time.sleep(next_delay)
                     next_delay *= backoff_factor
@@ -95,7 +96,7 @@ class MyText:
                 provider=self._provider.value.upper(),
                 attempts=self._attempts
             )
-        ) from Exception(self._errors[-1])
+        ) from last_error
 
     
     @property
