@@ -287,6 +287,7 @@ MISSING_PROVIDER_KEYS_ERROR = "`{provider}` provider requires keys: {keys}"
 NO_PROVIDER_SUCCEEDED_MESSAGE = "No provider succeeded.\n"
 NO_VALID_PROVIDER_CREDENTIALS_MESSAGE = "No valid provider credentials found in the environment."
 ALL_PROVIDERS_FAILED_MESSAGE = "Tried the following providers, but all failed:\n"
+PROVIDER_RETRY_ERROR_MESSAGE = "{provider} provider failed after {attempts} attempts: {error}"
 
 LOOP_INPUT_MESSAGE = "Enter the text: "
 EXIT_MESSAGE = "See you. Bye!"

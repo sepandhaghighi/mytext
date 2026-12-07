@@ -105,3 +105,94 @@ def test_mytext_provider_failure(mock_call):
 
     with pytest.raises(MyTextProviderError, match="Provider error"):
         mytext.run(text="hello")
+
+
+@patch("mytext.core.time.sleep")
+def test_mytext_provider_retry_success(mock_sleep):
+    mytext = MyText(auth={"api_key": "KEY"})
+
+    provider = patch(
+        "mytext.core.PROVIDER_MAP",
+        {
+            Provider.AI_STUDIO: lambda **kwargs: (
+                {"message": "OK"}
+            )
+        }
+    )
+
+    with provider:
+        result = mytext._call_provider(prompt=None)
+
+    assert result == "OK"
+    assert mytext.attempts == 1
+    assert mytext.errors == []
+    assert mytext.successful
+    assert mytext.response_time >= 0
+
+
+@patch("mytext.core.time.sleep")
+def test_mytext_provider_retry_after_failure(mock_sleep):
+    mytext = MyText(auth={"api_key": "KEY"})
+    attempts = iter([
+        RuntimeError("First error"),
+        RuntimeError("Second error"),
+        None
+    ])
+
+    def mock_provider(**kwargs):
+        error = next(attempts)
+        if error:
+            raise error
+        return {"message": "OK"}
+
+    with patch(
+        "mytext.core.PROVIDER_MAP",
+        {Provider.AI_STUDIO: mock_provider}
+    ):
+        result = mytext._call_provider(prompt=None)
+
+    assert result == "OK"
+    assert mytext.attempts == 3
+    assert mytext.errors == ["First error", "Second error"]
+    assert mytext.successful
+    assert mytext.response_time >= 0
+    assert mock_sleep.call_count == 2
+
+
+@patch("mytext.core.time.sleep")
+def test_mytext_provider_all_attempts_failed(mock_sleep):
+    mytext = MyText(auth={"api_key": "KEY"})
+
+    def mock_provider(**kwargs):
+        raise RuntimeError("Connection error")
+
+    with patch(
+        "mytext.core.PROVIDER_MAP",
+        {Provider.AI_STUDIO: mock_provider}
+    ):
+        with pytest.raises(
+            MyTextProviderError,
+            match="AI-STUDIO provider failed after 4 attempts."
+        ):
+            mytext._call_provider(prompt=None)
+
+    assert mytext.attempts == 4
+    assert mytext.errors == [
+        "Connection error",
+        "Connection error",
+        "Connection error",
+        "Connection error"
+    ]
+    assert not mytext.successful
+    assert mytext.response_time >= 0
+    assert mock_sleep.call_count == 3
+
+
+def test_mytext_errors_property_returns_copy():
+    mytext = MyText(auth={"api_key": "KEY"})
+    mytext._errors = ["Connection error"]
+
+    errors = mytext.errors
+    errors.append("Another error")
+
+    assert mytext.errors == ["Connection error"]
