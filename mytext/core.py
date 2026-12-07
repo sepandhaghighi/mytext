@@ -41,6 +41,10 @@ class MyText:
         self._auth = auth
         self._provider = provider
         self._model = model or DEFAULT_MODELS[provider]
+        self._attempts = 0
+        self._errors = []
+        self._response_time = 0.0
+        self._successful = False
     
     
     def _call_provider(
