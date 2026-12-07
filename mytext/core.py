@@ -14,7 +14,7 @@ from .functions import (
 )
 from .params import Mode, Tone, Provider
 from .params import DEFAULT_MODELS
-from .params import GENERAL_RULES, PROMPT_TEMPLATE
+from .params import GENERAL_RULES, PROMPT_TEMPLATE, PROVIDER_RETRY_ERROR_MESSAGE
 
 
 class MyText:
@@ -91,9 +91,10 @@ class MyText:
                 self._response_time = time.perf_counter() - start_time
 
         raise MyTextProviderError(
-            "{provider} provider failed after {attempts} attempts.".format(
+            PROVIDER_RETRY_ERROR_MESSAGE.format(
                 provider=self._provider.value.upper(),
-                attempts=self._attempts
+                attempts=self._attempts,
+                error=str(last_error)
             )
         ) from last_error
 
