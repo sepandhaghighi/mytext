@@ -42,6 +42,7 @@ class MyText:
         self._provider = provider
         self._model = model or DEFAULT_MODELS[provider]
     
+    
     def _call_provider(
             self,
             prompt: Prompt,
@@ -58,11 +59,15 @@ class MyText:
         :param retry_delay: retry delay
         :param backoff_factor: backoff factor
         """
-        retry_index = 0
-        error_message = ""
+        start_time = time.perf_counter()
+        self._attempts = 0
+        self._errors = []
+        self._response_time = 0.0
+        self._successful = False
         next_delay = retry_delay
 
-        while retry_index < max_retries + 1:
+        for attempt in range(max_retries + 1):
+            self._attempts += 1
             try:
                 result = PROVIDER_MAP[self._provider](
                     prompt=prompt,
@@ -70,16 +75,24 @@ class MyText:
                     model=self._model,
                     timeout=timeout
                 )
+                self._successful = True
                 return result["message"]
             except Exception as e:
-                error_message = str(e)
-                retry_index += 1
+                self._errors.append(str(e))
 
-                if retry_index < max_retries + 1:
+                if attempt < max_retries:
                     time.sleep(next_delay)
                     next_delay *= backoff_factor
+            finally:
+                self._response_time = time.perf_counter() - start_time
 
-        raise MyTextProviderError(error_message)
+        raise MyTextProviderError(
+            "{provider} provider failed after {attempts} attempts.".format(
+                provider=self._provider.value.upper(),
+                attempts=self._attempts
+            )
+        ) from Exception(self._errors[-1])
+
     
     @property
     def auth(self) -> dict:
