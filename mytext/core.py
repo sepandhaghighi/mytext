@@ -108,6 +108,26 @@ class MyText:
     def model(self) -> str:
         """Get LLM model."""
         return self._model
+    
+    @property
+    def attempts(self) -> int:
+        """Get the number of provider attempts."""
+        return self._attempts
+
+    @property
+    def errors(self) -> list:
+        """Get provider error messages."""
+        return self._errors.copy()
+
+    @property
+    def response_time(self) -> float:
+        """Get total provider response time in seconds."""
+        return self._response_time
+
+    @property
+    def successful(self) -> bool:
+        """Check whether the last provider call succeeded."""
+        return self._successful
 
     def run(
             self,
