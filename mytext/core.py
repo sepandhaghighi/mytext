@@ -63,14 +63,13 @@ class MyText:
         :param retry_delay: retry delay
         :param backoff_factor: backoff factor
         """
-        start_time = time.perf_counter()
         self._attempts = 0
         self._errors = []
         self._response_time = 0.0
         self._successful = False
         next_delay = retry_delay
         last_error = None
-
+        start_time = time.perf_counter()
         for attempt in range(max_retries + 1):
             self._attempts += 1
             try:
