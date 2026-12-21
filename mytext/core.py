@@ -14,7 +14,7 @@ from .functions import (
 )
 from .params import Mode, Tone, Provider
 from .params import DEFAULT_MODELS
-from .params import GENERAL_RULES, PROMPT_TEMPLATE
+from .params import GENERAL_RULES, PROMPT_TEMPLATE, PROVIDER_RETRY_ERROR_MESSAGE
 
 
 class MyText:
@@ -41,6 +41,11 @@ class MyText:
         self._auth = auth
         self._provider = provider
         self._model = model or DEFAULT_MODELS[provider]
+        self._attempts = 0
+        self._errors = []
+        self._response_time = 0.0
+        self._successful = False
+    
     
     def _call_provider(
             self,
@@ -58,11 +63,15 @@ class MyText:
         :param retry_delay: retry delay
         :param backoff_factor: backoff factor
         """
-        retry_index = 0
-        error_message = ""
+        self._attempts = 0
+        self._errors = []
+        self._response_time = 0.0
+        self._successful = False
         next_delay = retry_delay
-
-        while retry_index < max_retries + 1:
+        last_error = None
+        start_time = time.perf_counter()
+        for attempt in range(max_retries + 1):
+            self._attempts += 1
             try:
                 result = PROVIDER_MAP[self._provider](
                     prompt=prompt,
@@ -70,16 +79,25 @@ class MyText:
                     model=self._model,
                     timeout=timeout
                 )
+                self._successful = True
                 return result["message"]
             except Exception as e:
-                error_message = str(e)
-                retry_index += 1
-
-                if retry_index < max_retries + 1:
+                self._errors.append(str(e))
+                last_error = e
+                if attempt < max_retries:
                     time.sleep(next_delay)
                     next_delay *= backoff_factor
+            finally:
+                self._response_time = time.perf_counter() - start_time
 
-        raise MyTextProviderError(error_message)
+        raise MyTextProviderError(
+            PROVIDER_RETRY_ERROR_MESSAGE.format(
+                provider=self._provider.value.upper(),
+                attempts=self._attempts,
+                error=str(last_error)
+            )
+        ) from last_error
+
     
     @property
     def auth(self) -> dict:
@@ -95,6 +113,26 @@ class MyText:
     def model(self) -> str:
         """Get LLM model."""
         return self._model
+    
+    @property
+    def attempts(self) -> int:
+        """Get the number of provider attempts."""
+        return self._attempts
+
+    @property
+    def errors(self) -> list:
+        """Get provider error messages."""
+        return self._errors.copy()
+
+    @property
+    def response_time(self) -> float:
+        """Get total provider response time in seconds."""
+        return self._response_time
+
+    @property
+    def successful(self) -> bool:
+        """Check whether the last provider call succeeded."""
+        return self._successful
 
     def run(
             self,
