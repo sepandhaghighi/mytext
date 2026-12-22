@@ -59,6 +59,14 @@ def test_mytext_auth_property_returns_copy():
     assert mytext.auth == {"api_key": "KEY"}
 
 
+def test_mytext_auth_initialization_copies_input():
+    auth = {"api_key": "KEY"}
+    mytext = MyText(auth=auth)
+    auth["api_key"] = "NEW_KEY"
+
+    assert mytext.auth == {"api_key": "KEY"}
+
+
 def test_mytext_invalid_text():
     mytext = MyText(auth={"api_key": "KEY"})
 

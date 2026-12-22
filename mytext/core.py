@@ -38,7 +38,7 @@ class MyText:
             model=model
         )
 
-        self._auth = auth
+        self._auth = auth.copy()
         self._provider = provider
         self._model = model or DEFAULT_MODELS[provider]
         self._attempts = 0
