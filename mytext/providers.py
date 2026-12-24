@@ -44,6 +44,42 @@ def _post_json(
     return response.json()
 
 
+def _call_openai_compatible(
+        prompt: Prompt,
+        auth: Dict[str, str],
+        model: str,
+        timeout: float,
+        url: str,
+        headers: dict) -> Dict[str, Union[bool, str]]:
+    """
+    Call an OpenAI-compatible chat completions API and return the response.
+
+    :param prompt: user prompt
+    :param auth: authentication parameters
+    :param model: model
+    :param timeout: API timeout
+    :param url: target API endpoint URL
+    :param headers: HTTP headers template
+    """
+    payload = {
+        "model": model,
+        "messages": [prompt.render(RenderFormat.OPENAI)],
+    }
+    request_headers = headers.copy()
+    request_headers["Authorization"] = request_headers["Authorization"].format(api_key=auth["api_key"])
+    with requests.Session() as session:
+        response_data = _post_json(
+            session=session,
+            url=url,
+            headers=request_headers,
+            payload=payload,
+            timeout=timeout)
+        return {
+            "status": True,
+            "message": response_data["choices"][0]["message"]["content"],
+            "model": model,
+        }
+
 def _call_ai_studio(
         prompt: Prompt,
         auth: Dict[str, str],
