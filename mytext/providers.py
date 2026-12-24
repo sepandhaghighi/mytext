@@ -181,26 +181,13 @@ def _call_cerebras(
     :param model: model
     :param timeout: API timeout
     """
-    data = dict()
-    data["messages"] = [prompt.render(RenderFormat.OPENAI)]
-    headers = CEREBRAS_HEADERS.copy()
-    headers["Authorization"] = headers["Authorization"].format(api_key=auth["api_key"])
-    payload = {
-        "model": model,
-        "messages": data["messages"]
-    }
-    with requests.Session() as session:
-        response_data = _post_json(
-            session=session,
-            url=CEREBRAS_API_URL,
-            headers=headers,
-            payload=payload,
-            timeout=timeout)
-        return {
-            "status": True,
-            "message": response_data["choices"][0]["message"]["content"],
-            "model": model
-        }
+    return _call_openai_compatible(
+        prompt=prompt,
+        auth=auth,
+        model=model,
+        timeout=timeout,
+        url=CEREBRAS_API_URL,
+        headers=CEREBRAS_HEADERS)
 
 
 def _call_groq(
