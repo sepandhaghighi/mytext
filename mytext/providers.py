@@ -203,18 +203,13 @@ def _call_groq(
     :param model: model
     :param timeout: API timeout
     """
-    data = dict()
-    data["messages"] = [prompt.render(RenderFormat.OPENAI)]
-    data["model"] = model
-    headers = GROQ_HEADERS.copy()
-    headers["Authorization"] = headers["Authorization"].format(api_key=auth["api_key"])
-    with requests.Session() as session:
-        response_data = _post_json(session=session, url=GROQ_API_URL, headers=headers, payload=data, timeout=timeout)
-        return {
-            "status": True,
-            "message": response_data["choices"][0]["message"]["content"],
-            "model": model
-        }
+    return _call_openai_compatible(
+        prompt=prompt,
+        auth=auth,
+        model=model,
+        timeout=timeout,
+        url=GROQ_API_URL,
+        headers=GROQ_HEADERS)
 
 
 def _call_nvidia(
