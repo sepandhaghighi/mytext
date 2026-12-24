@@ -225,19 +225,13 @@ def _call_nvidia(
     :param model: model
     :param timeout: API timeout
     """
-    data = {
-        "messages": [prompt.render(RenderFormat.OPENAI)],
-        "model": model
-    }
-    headers = NVIDIA_HEADERS.copy()
-    headers["Authorization"] = headers["Authorization"].format(api_key=auth["api_key"])
-    with requests.Session() as session:
-        response_data = _post_json(session=session, url=NVIDIA_API_URL, headers=headers, payload=data, timeout=timeout)
-        return {
-            "status": True,
-            "message": response_data["choices"][0]["message"]["content"],
-            "model": model
-        }
+    return _call_openai_compatible(
+        prompt=prompt,
+        auth=auth,
+        model=model,
+        timeout=timeout,
+        url=NVIDIA_API_URL,
+        headers=NVIDIA_HEADERS)
 
 
 PROVIDER_MAP = {
