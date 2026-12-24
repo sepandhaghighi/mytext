@@ -159,25 +159,13 @@ def _call_openrouter(
     :param model: model
     :param timeout: API timeout
     """
-    data = {
-        "model": model,
-        "messages": [prompt.render(RenderFormat.OPENAI)]
-    }
-    headers = OPENROUTER_HEADERS.copy()
-    headers["Authorization"] = headers["Authorization"].format(api_key=auth["api_key"])
-    with requests.Session() as session:
-        response_data = _post_json(
-            session=session,
-            url=OPENROUTER_API_URL,
-            headers=headers,
-            payload=data,
-            timeout=timeout)
-        message_text = response_data["choices"][0]["message"]["content"]
-        return {
-            "status": True,
-            "message": message_text,
-            "model": model
-        }
+    return _call_openai_compatible(
+        prompt=prompt,
+        auth=auth,
+        model=model,
+        timeout=timeout,
+        url=OPENROUTER_API_URL,
+        headers=OPENROUTER_HEADERS)
 
 
 def _call_cerebras(
