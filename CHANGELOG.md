@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - `_clean_output` function
 - `MyText` class
 ### Changed
+- API call functions modified
 - Prompt template modified
 - Instructions modified
 - `README.md` updated

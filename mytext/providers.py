@@ -44,6 +44,42 @@ def _post_json(
     return response.json()
 
 
+def _call_openai_compatible(
+        prompt: Prompt,
+        auth: Dict[str, str],
+        model: str,
+        timeout: float,
+        url: str,
+        headers: dict) -> Dict[str, Union[bool, str]]:
+    """
+    Call an OpenAI-compatible chat completions API and return the response.
+
+    :param prompt: user prompt
+    :param auth: authentication parameters
+    :param model: model
+    :param timeout: API timeout
+    :param url: target API endpoint URL
+    :param headers: HTTP headers template
+    """
+    payload = {
+        "model": model,
+        "messages": [prompt.render(RenderFormat.OPENAI)],
+    }
+    request_headers = headers.copy()
+    request_headers["Authorization"] = request_headers["Authorization"].format(api_key=auth["api_key"])
+    with requests.Session() as session:
+        response_data = _post_json(
+            session=session,
+            url=url,
+            headers=request_headers,
+            payload=payload,
+            timeout=timeout)
+        return {
+            "status": True,
+            "message": response_data["choices"][0]["message"]["content"],
+            "model": model,
+        }
+
 def _call_ai_studio(
         prompt: Prompt,
         auth: Dict[str, str],
@@ -123,25 +159,13 @@ def _call_openrouter(
     :param model: model
     :param timeout: API timeout
     """
-    data = {
-        "model": model,
-        "messages": [prompt.render(RenderFormat.OPENAI)]
-    }
-    headers = OPENROUTER_HEADERS.copy()
-    headers["Authorization"] = headers["Authorization"].format(api_key=auth["api_key"])
-    with requests.Session() as session:
-        response_data = _post_json(
-            session=session,
-            url=OPENROUTER_API_URL,
-            headers=headers,
-            payload=data,
-            timeout=timeout)
-        message_text = response_data["choices"][0]["message"]["content"]
-        return {
-            "status": True,
-            "message": message_text,
-            "model": model
-        }
+    return _call_openai_compatible(
+        prompt=prompt,
+        auth=auth,
+        model=model,
+        timeout=timeout,
+        url=OPENROUTER_API_URL,
+        headers=OPENROUTER_HEADERS)
 
 
 def _call_cerebras(
@@ -157,26 +181,13 @@ def _call_cerebras(
     :param model: model
     :param timeout: API timeout
     """
-    data = dict()
-    data["messages"] = [prompt.render(RenderFormat.OPENAI)]
-    headers = CEREBRAS_HEADERS.copy()
-    headers["Authorization"] = headers["Authorization"].format(api_key=auth["api_key"])
-    payload = {
-        "model": model,
-        "messages": data["messages"]
-    }
-    with requests.Session() as session:
-        response_data = _post_json(
-            session=session,
-            url=CEREBRAS_API_URL,
-            headers=headers,
-            payload=payload,
-            timeout=timeout)
-        return {
-            "status": True,
-            "message": response_data["choices"][0]["message"]["content"],
-            "model": model
-        }
+    return _call_openai_compatible(
+        prompt=prompt,
+        auth=auth,
+        model=model,
+        timeout=timeout,
+        url=CEREBRAS_API_URL,
+        headers=CEREBRAS_HEADERS)
 
 
 def _call_groq(
@@ -192,18 +203,13 @@ def _call_groq(
     :param model: model
     :param timeout: API timeout
     """
-    data = dict()
-    data["messages"] = [prompt.render(RenderFormat.OPENAI)]
-    data["model"] = model
-    headers = GROQ_HEADERS.copy()
-    headers["Authorization"] = headers["Authorization"].format(api_key=auth["api_key"])
-    with requests.Session() as session:
-        response_data = _post_json(session=session, url=GROQ_API_URL, headers=headers, payload=data, timeout=timeout)
-        return {
-            "status": True,
-            "message": response_data["choices"][0]["message"]["content"],
-            "model": model
-        }
+    return _call_openai_compatible(
+        prompt=prompt,
+        auth=auth,
+        model=model,
+        timeout=timeout,
+        url=GROQ_API_URL,
+        headers=GROQ_HEADERS)
 
 
 def _call_nvidia(
@@ -219,19 +225,13 @@ def _call_nvidia(
     :param model: model
     :param timeout: API timeout
     """
-    data = {
-        "messages": [prompt.render(RenderFormat.OPENAI)],
-        "model": model
-    }
-    headers = NVIDIA_HEADERS.copy()
-    headers["Authorization"] = headers["Authorization"].format(api_key=auth["api_key"])
-    with requests.Session() as session:
-        response_data = _post_json(session=session, url=NVIDIA_API_URL, headers=headers, payload=data, timeout=timeout)
-        return {
-            "status": True,
-            "message": response_data["choices"][0]["message"]["content"],
-            "model": model
-        }
+    return _call_openai_compatible(
+        prompt=prompt,
+        auth=auth,
+        model=model,
+        timeout=timeout,
+        url=NVIDIA_API_URL,
+        headers=NVIDIA_HEADERS)
 
 
 PROVIDER_MAP = {
