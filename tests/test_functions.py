@@ -1,10 +1,8 @@
 # -*- coding: utf-8 -*-
 
 from unittest.mock import patch, MagicMock
-import pytest
 from mytext import Mode, Tone, Provider
 from mytext import run_mytext, MyTextProviderError
-from mytext.cli import main
 from mytext.providers import PROVIDER_MAP
 
 TEST_CASE_NAME = "Functions tests"
