@@ -131,12 +131,7 @@ def _call_cloudflare(
     headers = CLOUDFLARE_HEADERS.copy()
     headers["Authorization"] = headers["Authorization"].format(api_key=auth["api_key"])
     with requests.Session() as session:
-        response_data = _post_json(
-            session=session,
-            url=api_url,
-            headers=headers,
-            payload=payload,
-            timeout=timeout)
+        response_data = _post_json(session=session, url=api_url, headers=headers, payload=payload, timeout=timeout)
         result = response_data["result"]
         if "choices" in result:
             message = result["choices"][0]["message"]["content"]
