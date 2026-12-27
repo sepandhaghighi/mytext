@@ -125,17 +125,21 @@ def _call_cloudflare(
     :param model: model
     :param timeout: API timeout
     """
-    data = dict()
-    data["messages"] = [prompt.render(RenderFormat.OPENAI)]
+    payload = {"messages": [prompt.render(RenderFormat.OPENAI)]}
     api_url = CLOUDFLARE_API_URL.format(
         account_id=auth["account_id"],
         model=model)
     headers = CLOUDFLARE_HEADERS.copy()
     headers["Authorization"] = headers["Authorization"].format(api_key=auth["api_key"])
     with requests.Session() as session:
-        response_data = _post_json(session=session, url=api_url, headers=headers, payload=data, timeout=timeout)
+        response_data = _post_json(
+            session=session,
+            url=api_url,
+            headers=headers,
+            payload=payload,
+            timeout=timeout)
         result = response_data["result"]
-        if "choices" in result.keys():
+        if "choices" in result:
             message = result["choices"][0]["message"]["content"]
         else:
             message = result["response"]
