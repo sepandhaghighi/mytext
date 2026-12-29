@@ -14,6 +14,18 @@ from .params import GROQ_API_URL, GROQ_HEADERS
 from .params import NVIDIA_API_URL, NVIDIA_HEADERS
 
 
+def _build_bearer_headers(headers: dict, api_key: str) -> dict:
+    """
+    Build request headers with a formatted Bearer authorization token.
+
+    :param headers: HTTP headers template
+    :param api_key: provider API key
+    """
+    request_headers = headers.copy()
+    request_headers["Authorization"] = request_headers["Authorization"].format(api_key=api_key)
+    return request_headers
+
+
 def _post_json(
         session: requests.sessions.Session,
         url: str,
