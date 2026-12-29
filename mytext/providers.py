@@ -76,8 +76,7 @@ def _call_openai_compatible(
         "model": model,
         "messages": [prompt.render(RenderFormat.OPENAI)],
     }
-    request_headers = headers.copy()
-    request_headers["Authorization"] = request_headers["Authorization"].format(api_key=auth["api_key"])
+    request_headers = _build_bearer_headers(headers=headers, api_key=auth["api_key"])
     with requests.Session() as session:
         response_data = _post_json(
             session=session,
