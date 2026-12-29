@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ## [Unreleased]
 ### Added
 - `_clean_output` function
+- `_build_bearer_headers` function
 - `MyText` class
 ### Changed
 - API call functions modified
