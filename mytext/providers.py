@@ -139,8 +139,7 @@ def _call_cloudflare(
     api_url = CLOUDFLARE_API_URL.format(
         account_id=auth["account_id"],
         model=model)
-    headers = CLOUDFLARE_HEADERS.copy()
-    headers["Authorization"] = headers["Authorization"].format(api_key=auth["api_key"])
+    headers = _build_bearer_headers(headers=CLOUDFLARE_HEADERS, api_key=auth["api_key"])
     with requests.Session() as session:
         response_data = _post_json(session=session, url=api_url, headers=headers, payload=payload, timeout=timeout)
         result = response_data["result"]
