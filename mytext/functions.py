@@ -66,7 +66,7 @@ def _validate_mytext_inputs(
     if not isinstance(provider, Provider):
         raise MyTextValidationError(INVALID_PROVIDER_ERROR)
 
-    if model is not None and not isinstance(model, str):
+    if model is not None and (not isinstance(model, str) or not model.strip()):
         raise MyTextValidationError(INVALID_MODEL_ERROR)
 
     _validate_provider_auth(provider=provider, auth=auth)
