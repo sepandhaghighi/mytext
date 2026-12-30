@@ -2,12 +2,10 @@
 """mytext functions."""
 
 
-from typing import Union, Dict, Any, Optional
-from memor import Prompt, PromptTemplate
+from typing import Dict, Any
 from .errors import MyTextValidationError
 from .params import Mode, Tone, Provider
-from .params import DEFAULT_MODELS
-from .params import INSTRUCTIONS, TONE_HINTS, GENERAL_RULES, PROMPT_TEMPLATE
+from .params import INSTRUCTIONS, TONE_HINTS
 from .params import INVALID_TEXT_ERROR, INVALID_AUTH_ERROR, INVALID_MODE_ERROR
 from .params import INVALID_TONE_ERROR, INVALID_PROVIDER_ERROR
 from .params import INVALID_MODEL_ERROR
