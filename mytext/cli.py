@@ -147,7 +147,6 @@ def _run(parser: argparse.ArgumentParser) -> None:
         if args.provider != "auto":
             providers = [Provider(args.provider)]
         while True:
-            errors = []
             successful_attempt = False
             for provider in providers:
                 auth = auth_map.get(provider)
@@ -168,8 +167,6 @@ def _run(parser: argparse.ArgumentParser) -> None:
                     print(OUTPUT_TEMPLATE.format(result=result["message"].strip()))
                     successful_attempt = True
                     break
-                else:
-                    errors.append((provider, result["message"]))
             if not successful_attempt:
                 print(NO_PROVIDER_SUCCEEDED_MESSAGE)
             if args.loop:
