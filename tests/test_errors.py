@@ -41,10 +41,16 @@ def test_run_mytext_invalid_provider_type():
     assert result["message"] == "`provider` must be an instance of Provider enum."
 
 
-def test_run_mytext_invalid_model_type():
+def test_run_mytext_invalid_model_type1():
     result = run_mytext(text="a", auth={}, mode=Mode.PARAPHRASE, tone=Tone.NEUTRAL, model=2)
     assert not result["status"]
-    assert result["message"] == "`model` must be a string or None."
+    assert result["message"] == "`model` must be a non-empty string or None."
+
+
+def test_run_mytext_invalid_model_type2():
+    result = run_mytext(text="a", auth={"api_key": "123"}, model="   ")
+    assert not result["status"]
+    assert result["message"] == "`model` must be a non-empty string or None."
 
 
 def test_run_mytext_missing_api_key_for_ai_studio():

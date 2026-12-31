@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - `run_mytext` function moved from `functions.py` to `core.py`
 - Empty text bug fixed
 - Test system modified
+- Validation system modified
 ## [1.0] - 2026-10-23
 ### Added
 - `polish` mode
